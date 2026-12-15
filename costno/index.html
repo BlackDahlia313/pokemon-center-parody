@@ -30,11 +30,11 @@ h1{font-size:clamp(31px,4vw,43px);letter-spacing:-.045em;line-height:1.08;margin
 .wiener-card{background:#f4f2ec;border:1px solid #dddbd3;border-radius:10px;padding:19px 20px;overflow:hidden}
 .measure{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.measure b{font-size:12px;letter-spacing:.035em;text-transform:uppercase}.length{font-size:28px;font-weight:860;font-variant-numeric:tabular-nums;letter-spacing:-.045em;color:#ba382c}
 .track{height:66px;position:relative;margin-top:7px;isolation:isolate;transition:height .6s ease;overflow:visible}.track:before{content:"";position:absolute;inset:15px 0 auto;height:36px;border-radius:999px;background:#dddbd5;box-shadow:inset 0 2px 6px #3b25151a}.ticks{height:36px;position:absolute;left:0;right:0;top:15px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#a8a49c55 calc(10% - 1px) 10%);border-radius:999px;z-index:0}
-.dog{position:absolute;left:0;top:6px;width:8%;height:54px;min-width:46px;max-width:100%;transition:width .85s cubic-bezier(.2,.8,.3,1),transform .7s ease;filter:drop-shadow(0 4px 2px #4a220e35);z-index:1;transform-origin:9% 50%}.dog-front{position:absolute;inset:0;transition:right .6s ease;z-index:2}.dog-tail{position:absolute;left:48%;right:0;top:0;bottom:0;transform-origin:7% 50%;transform:rotate(0deg);opacity:0;transition:transform .8s cubic-bezier(.3,1.65,.5,1),opacity .15s ease;z-index:1}
+.dog{position:absolute;left:0;top:6px;width:8%;height:54px;min-width:46px;max-width:100%;transition:width .85s cubic-bezier(.2,.8,.3,1),transform .7s ease;filter:drop-shadow(0 4px 2px #4a220e35);z-index:1;transform-origin:9% 50%}.dog-front{position:absolute;inset:0;transition:right .6s ease;z-index:2}.dog-tail{position:absolute;left:48%;right:0;top:0;bottom:0;transform-origin:7% 50%;transform:rotate(0deg);opacity:0;transition:transform .8s ease-out,opacity .15s ease;z-index:1}
 .bun{position:absolute;inset:4px 3px 0;border-radius:40px;background:linear-gradient(#f6cb80 0%,#e6a247 54%,#c47b30 94%);border:2px solid #a76729;box-shadow:inset 0 3px 3px #fff7c780,inset 0 -3px 6px #9d511c55}
 .sausage{position:absolute;left:0;right:0;top:8px;height:32px;border-radius:50px;background:linear-gradient(#b95a37 0%,#e1844d 25%,#a84227 65%,#7e2d21);border:2px solid #8e3d22;box-shadow:inset 0 2px 2px #f9b17780}.sausage:before,.sausage:after{content:"";position:absolute;top:5px;bottom:5px;width:6px;border:1px solid #81331d77;border-radius:50%}.sausage:before{left:5px}.sausage:after{right:5px}
 .mustard{position:absolute;left:11px;right:11px;height:12px;top:17px;background:linear-gradient(135deg,transparent 41%,#ffdd39 43% 57%,transparent 59%) 0 0/18px 12px repeat-x,linear-gradient(45deg,transparent 41%,#ffdd39 43% 57%,transparent 59%) 9px 0/18px 12px repeat-x;border-radius:8px;filter:drop-shadow(0 1px 0 #9f6a1d)}
-.track.floppy{height:132px}.dog.floppy{transform:rotate(6deg) scaleY(.88)}.dog.floppy .dog-front{right:33%}.dog.floppy .dog-tail{opacity:1;transform:rotate(42deg)}.dog.floppy .dog-front .sausage:after,.dog.floppy .dog-tail .sausage:before{display:none}.dog.floppy .dog-front .sausage{border-top-right-radius:19px;border-bottom-right-radius:19px}.dog.floppy .dog-front .bun{border-top-right-radius:17px;border-bottom-right-radius:17px}
+.track.floppy{height:132px}.dog.floppy{transform:rotate(0deg)}.dog.floppy .dog-front{right:33%}.dog.floppy .dog-tail{opacity:1;transform:rotate(33deg)}.dog.floppy .dog-front .sausage:after,.dog.floppy .dog-tail .sausage:before{display:none}.dog.floppy .dog-front .sausage{border-top-right-radius:19px;border-bottom-right-radius:19px}.dog.floppy .dog-front .bun{border-top-right-radius:17px;border-bottom-right-radius:17px}
 .scale{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#74716b;margin:0 0 15px}
 .status{border-left:3px solid #c9272c;padding:1px 0 1px 12px;margin:0;font-size:14px;line-height:1.5;font-weight:620;min-height:43px;color:#4b4a43}
 .controls{margin-top:13px;display:flex;align-items:center;flex-wrap:wrap;gap:10px}.poke{border:1px solid #b8cadb;background:#e9f1f7;color:#194b72;font-weight:780;padding:10px 14px;border-radius:5px;font-size:13px}.poke:hover{background:#d7e7f4}.secondary{border:0;background:transparent;color:#5c5c58;padding:9px 5px;text-decoration:underline;text-underline-offset:3px;font-size:12px}
@@ -42,7 +42,7 @@ h1{font-size:clamp(31px,4vw,43px);letter-spacing:-.045em;line-height:1.08;margin
 .foodcourt{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);margin:18px 0 0;padding:12px 0 0;color:#445060;font-size:12px;font-weight:700}.foodcourt b{font-size:18px;color:#b82e2e;letter-spacing:-.03em}
 .disclaimer{font-size:11px;line-height:1.5;color:#f1f1ee;background:#112a3dc7;text-align:center;padding:12px 18px;margin:0}.disclaimer b{color:white}.disclaimer a{color:white;text-underline-offset:3px;margin-left:8px}
 dialog{border:0;border-radius:12px;padding:0;background:var(--white);color:var(--ink);width:min(460px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 16px 70px #0005}dialog::backdrop{background:#14232dc4;backdrop-filter:blur(2px)}.result-head{background:var(--navy);color:white;padding:26px}.result-head .label{color:#d4e8f8;margin-bottom:10px}.result-head .label:before{background:#d4e8f8}.result-head h2{font-size:31px;font-weight:900;letter-spacing:-.045em;line-height:1.06;margin:0}.result-body{padding:23px 26px 26px}.result-body p{font-size:16px;line-height:1.5;margin:0 0 20px}.primary{border:0;background:#184b76;color:#fff;border-radius:6px;font-size:14px;font-weight:800;padding:15px 18px;width:100%}.primary:hover{background:#103650}
-#result.flop-result .result-head{background:#ad272a}#result.flop-result .result-head .label{color:#ffd3d3}#result.flop-result .primary{background:#b42b2e}#result.flop-result .primary:hover{background:#8e1d20}.flop-art[hidden]{display:none}.flop-art{height:112px;background:#f2eee5;border:1px dashed #cfc9bf;border-radius:8px;position:relative;margin:0 0 18px;overflow:hidden}.flop-art .dog{left:10%;top:16px;width:72%;min-width:0}.flop-art .dog.floppy .dog-tail{transform:rotate(35deg)}
+#result.flop-result .result-head{background:#ad272a}#result.flop-result .result-head .label{color:#ffd3d3}#result.flop-result .primary{background:#b42b2e}#result.flop-result .primary:hover{background:#8e1d20}.flop-art[hidden]{display:none}.flop-art{height:112px;background:#f2eee5;border:1px dashed #cfc9bf;border-radius:8px;position:relative;margin:0 0 18px;overflow:hidden}.flop-art .dog{left:10%;top:16px;width:72%;min-width:0}.flop-art .dog.floppy .dog-tail{transform:rotate(33deg)}
 @media(max-width:640px){.header{padding:11px 16px 10px;min-height:72px}.brand{font-size:37px}.brand small{font-size:8px}.back{display:none}.main{padding:22px 12px}.queue{padding:22px 19px}.intro{font-size:15px;margin-bottom:20px}.wiener-card{padding:15px}.metrics{gap:12px}.metrics dd{font-size:14px}.warehouse img{object-position:50% 65%}.track.floppy{height:112px}.flop-art .dog{width:65%}}
 @media(max-width:360px){.queue{padding:20px 15px}.wiener-card{padding:12px}.measure b{font-size:11px}.controls{gap:6px}.metrics{gap:10px}}
 @media(prefers-reduced-motion:reduce){.dog,.dog-front,.dog-tail,.track{transition:none}dialog::backdrop{backdrop-filter:none}}
@@ -50,9 +50,9 @@ dialog{border:0;border-radius:12px;padding:0;background:var(--white);color:var(-
 /* A continuous, cartoonishly flexible hot dog; CSS food shapes remain as a fallback. */
 .wiener-canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .track.has-canvas .dog,.flop-art.has-canvas .dog{visibility:hidden}
-.track.floppy{height:184px}
-.flop-art.has-canvas{height:174px}
-@media(max-width:640px){.track.floppy{height:156px}.flop-art.has-canvas{height:152px}}
+.track.floppy{height:120px}
+.flop-art.has-canvas{height:120px}
+@media(max-width:640px){.track.floppy{height:112px}.flop-art.has-canvas{height:112px}}
 @media(prefers-reduced-motion:reduce){.track{transition:none}}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
@@ -108,32 +108,26 @@ function initCanvas(node,container){
   node.hidden=true;return null;
 }
 const mainCtx=initCanvas(canvas,$('progress')),miniCtx=initCanvas(miniCanvas,$('flopArt'));
-const keyframes=[[0,0],[.16,-.14],[.30,.18],[.56,.66],[.84,1.18],[1.10,.72],[1.34,1.10],[1.55,.87],[1.76,1.06],[2.00,.47],[2.24,-.14],[2.47,-.06],[2.63,.23],[2.78,-.05],[2.94,.20],[3.15,.63],[3.43,1.30],[3.64,.81],[3.89,1.22],[4.12,.99],[4.35,1.17],[4.60,1.06],[4.85,1.15],[5.20,1.08],[5.5,1.12]];
 function flopProfile(seconds){
-  if(reducedMotion)return 1.12;
-  if(seconds<=0)return 0;
-  for(let i=1;i<keyframes.length;i++){
-    if(seconds<=keyframes[i][0]){
-      const [a,v]=keyframes[i-1],[b,w]=keyframes[i],t=clamp((seconds-a)/(b-a),0,1);
-      const eased=t*t*(3-2*t);return v+(w-v)*eased;
-    }
-  }
-  return 1.12;
+  if(reducedMotion)return 1;
+  const t=clamp(seconds/.78,0,1);
+  return 1-Math.pow(1-t,3);
 }
 function buildCenterline(w,h,p,limp,seconds,preview=false){
   const pad=25,baseline=29;
   const length=clamp((w-8)*(p/100),50,Math.max(50,w-6)),span=Math.max(4,length-2*pad);
-  const bend=limp?(preview?1.12:flopProfile(seconds)):0;
-  const drop=Math.max(0,Math.min(h-62,span*.99+18,136));
-  const tailCurl=Math.min(.78,.61*Math.max(0,bend));
-  const wobble=limp&&!reducedMotion&&!preview&&seconds<5.5?Math.max(0,1-seconds/6):0;
-  const points=Array.from({length:81},(_,i)=>{
-    const t=i/80,tail=Math.pow(t,2.5);
-    const sideToSide=Math.sin(seconds*18+t*8)*Math.min(span*.08,12)*wobble*tail;
-    const shake=Math.sin(seconds*19+t*11)*7*wobble*tail;
-    // The last third folds back underneath, like a sad overcooked noodle.
-    return {x:clamp(pad+span*(t-tailCurl*Math.pow(t,4))+sideToSide,24,w-24),y:clamp(baseline+drop*bend*Math.pow(t,2.15)+shake,22,h-30)};
-  });
+  const bend=limp?(preview?1:flopProfile(seconds)):0;
+  // Preserve the hot dog's length. Its tip simply bends downward under gravity.
+  // No spring-back, oscillation, reverse curl, or sudden length change.
+  const flexLength=Math.min(span,105,Math.max(3,(h-58)*1.75));
+  const ds=span/80,points=[{x:pad,y:baseline}];let x=pad,y=baseline;
+  for(let i=1;i<=80;i++){
+    const distance=(i-.5)*ds;
+    const u=clamp((distance-(span-flexLength))/flexLength,0,1);
+    const angle=bend*1.52*Math.pow(u,1.25);
+    x+=ds*Math.cos(angle);y+=ds*Math.sin(angle);
+    points.push({x:clamp(x,24,w-24),y:clamp(y,22,h-28)});
+  }
   return {points,bend};
 }
 function strokePath(ctx,points,dy,color,width){
@@ -165,19 +159,7 @@ function paintDog(node,ctx,p,limp,seconds,preview=false){
     mustard.push({x:p.x-dy/b*wave,y:p.y-4+dx/b*wave});
   }
   strokePath(ctx,mustard,0,'#9b6d1c72',6);strokePath(ctx,mustard,-1,'#ffdd38',4);
-  if(limp&&!preview&&seconds>2&&seconds<2.75&&bend<.28){
-    const tip=points.at(-1);ctx.save();ctx.fillStyle='#9c6325';ctx.font='900 13px system-ui, sans-serif';ctx.textAlign='right';ctx.fillText('BOING?!',clamp(tip.x,w*.45,w-11),clamp(tip.y+44,54,h-10));ctx.restore();
-  }
-  if(limp&&bend>.78){
-    const tip=points.at(-1);const label=preview?'WOMP.':seconds<2?'PLOP!':seconds<4.6?'PFFFFT!':'RIP WIENER';
-    const x=clamp(tip.x+24,w*.47,w-98),y=clamp(tip.y+2,50,h-12);
-    ctx.save();ctx.translate(x,y);ctx.rotate(-.14);ctx.fillStyle='#a92e28';ctx.font='900 13px system-ui, sans-serif';ctx.textAlign='left';ctx.fillText(label,0,0);ctx.restore();
-    if(!preview&&seconds>3.2&&seconds<5.6){
-      const drip=clamp((seconds-3.2)/1.35,0,1),dropY=clamp(tip.y+10+drip*18,0,h-7);
-      ctx.fillStyle='#f6c82f';ctx.beginPath();ctx.ellipse(tip.x+5,dropY,3,5,0,0,Math.PI*2);ctx.fill();
-      if(seconds>3.75){const second=clamp((seconds-3.75)/1.3,0,1);ctx.beginPath();ctx.ellipse(tip.x+17,clamp(tip.y+8+second*20,0,h-6),2.5,4,0,0,Math.PI*2);ctx.fill();}
-    }
-  }
+
 }
 function requestArt(){
   if(artFrame||typeof requestAnimationFrame!=='function')return;
@@ -190,7 +172,7 @@ function animateArt(now){
   const seconds=floppy?Math.max(0,(now-flopStarted)/1000):0;
   paintDog(canvas,mainCtx,shownProgress,floppy,seconds);
   if(result.open&&floppy)paintDog(miniCanvas,miniCtx,88,true,Math.max(0,(now-modalStarted)/1000),true);
-  if(!reducedMotion&&(shownProgress!==progress||(floppy&&!result.open&&seconds<6.2)))requestArt();
+  if(!reducedMotion&&(shownProgress!==progress||(floppy&&!result.open&&seconds<1.2)))requestArt();
 }
 if(typeof window!=='undefined')window.addEventListener('resize',requestArt,{passive:true});
 
@@ -232,7 +214,7 @@ const outcomes={
   soft:{title:'Premature cancellation.',message:"Your wiener was so excited about getting in that it lost all of its progress. It is now back to its original size. It's okay. These things happen.",button:'TRY AGAIN, BIG GUY'},
   membership:{title:'Sorry, your membership sucks.',message:"Our system found a problem with your membership: you're actually trying to buy something. An Executive member just took your spot. Please start over.",button:'BACK TO THE MEAT GRINDER'},
   soldout:{title:'You made it! Everything is gone.',message:"The items you wanted sold out six seconds after launch. But we do have a 48-pack of mustard and a $1.50 hot dog that still needs your full attention.",button:'ONE MORE WIENER'},
-  flop:{title:'Error 69 — Wiener down.',message:"After two emergency reboot attempts, your wiener has officially folded under pressure. We even called the guy at the roller grill. Nobody could get it up and running. Get back in line and try again, big guy.",button:'TRY TO GET IT UP AGAIN'}
+  flop:{title:'Error 69 — Wiener down.',message:"Your wiener was doing so well, and then it just went soft. Our food court technician assures us that it happens to the best of us. Unfortunately, you've lost your place in line.",button:'TRY TO GET IT UP AGAIN'}
 };
 function finish(roll=Math.random()){
   const outcome=floppy?'flop':chooseOutcome(roll),data=outcomes[outcome];
@@ -243,16 +225,14 @@ function finish(roll=Math.random()){
 }
 function flop(){
   if(floppy||finishAt!==null||paused||result.open)return;
-  progress=clamp(progress,53,85);floppy=true;finishAt=elapsed+6;flopAt=null;flopStarted=typeof performance!=='undefined'?performance.now():0;
+  floppy=true;finishAt=elapsed+3;flopAt=null;flopStarted=typeof performance!=='undefined'?performance.now():0;
   $('poke').disabled=true;$('pause').disabled=true;
-  status("Oh shit. It's starting to flop... Please remain uncomfortably calm.");render();
+  status("Well, shit. Your wiener went soft.");render();
 }
 function tick(){
   if(paused||result.open)return;
   elapsed++;
   if(finishAt!==null){
-    if(floppy&&elapsed===finishAt-4)status("Emergency reboot in progress. We're trying to get it up and running.");
-    if(floppy&&elapsed===finishAt-2)status("PFFFFT! Nope. Your wiener has folded under pressure.");
     if(elapsed>=finishAt)finish();else render();return
   }
   progress=clamp(progress+rand(1.0,2.6),5,100);
