@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/costno",
+      "destination": "/costno/index.html"
+    }
+  ]
+}
