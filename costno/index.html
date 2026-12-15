@@ -54,6 +54,12 @@ dialog{border:0;border-radius:12px;padding:0;background:var(--white);color:var(-
 .flop-art.has-canvas{height:120px}
 @media(max-width:640px){.track.floppy{height:112px}.flop-art.has-canvas{height:112px}}
 @media(prefers-reduced-motion:reduce){.track{transition:none}}
+.queue-id dd{max-height:5.5em;overflow:auto;white-space:pre-wrap;unicode-bidi:plaintext}
+#regularQueueLink{display:block;text-align:center;color:#5f6367;font-size:13px;margin-top:15px;text-underline-offset:3px}#regularQueueLink[hidden]{display:none}
+.queue.shortcut-active .wiener-card{border-color:#8aa9c4}
+.queue.restricted-mode .wiener-card{border-color:#db9d98}
+.queue.restricted-mode #eta{color:#b42b2e;font-weight:850}
+
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -66,7 +72,7 @@ dialog{border:0;border-radius:12px;padding:0;background:var(--white);color:var(-
       <a class="back" href="/">← Jokémon queue</a>
     </header>
     <main class="main">
-      <div class="queue">
+      <div class="queue" id="queue">
         <p class="label">Virtual waiting room</p>
         <h1>Get in line, wiener.</h1>
         <p class="intro">Congratulations! You've earned the privilege of waiting in bulk. When it's finally your turn, you'll have <strong>10 minutes to buy something that sold out an hour ago.</strong></p>
@@ -91,12 +97,15 @@ dialog{border:0;border-radius:12px;padding:0;background:var(--white);color:var(-
     <img src="/assets/costno/warehouse.png" alt="Rows of shopping carts in an unbranded warehouse food court" decoding="async">
   </aside>
 </div>
-<dialog id="result" aria-labelledby="resultTitle"><div class="result-head"><p class="label">Queue result</p><h2 id="resultTitle"></h2></div><div class="result-body"><div class="flop-art" id="flopArt" hidden aria-hidden="true"><div class="dog floppy"><div class="dog-front"><span class="bun"></span><span class="sausage"></span><span class="mustard"></span></div><div class="dog-tail"><span class="bun"></span><span class="sausage"></span><span class="mustard"></span></div></div><canvas id="flopCanvas" class="wiener-canvas" aria-hidden="true"></canvas></div><p id="resultCopy"></p><button class="primary" id="retry" type="button">GET BACK IN LINE</button></div></dialog>
+<dialog id="result" aria-labelledby="resultTitle"><div class="result-head"><p class="label">Queue result</p><h2 id="resultTitle"></h2></div><div class="result-body"><div class="flop-art" id="flopArt" hidden aria-hidden="true"><div class="dog floppy"><div class="dog-front"><span class="bun"></span><span class="sausage"></span><span class="mustard"></span></div><div class="dog-tail"><span class="bun"></span><span class="sausage"></span><span class="mustard"></span></div></div><canvas id="flopCanvas" class="wiener-canvas" aria-hidden="true"></canvas></div><p id="resultCopy"></p><button class="primary" id="retry" type="button">GET BACK IN LINE</button><a id="regularQueueLink" href="/costno" hidden>Give up and join the regular queue</a></div></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),rand=(min,max)=>min+Math.random()*(max-min),pick=list=>list[Math.floor(Math.random()*list.length)],clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 const result=$('result');
 let progress=8,elapsed=0,nextIncident=8,finishAt=null,paused=false,floppy=false,flopAt=null;
+// A local, fake shortcut: the URL never authorizes a real queue bypass.
+const suppliedQueueId=new URLSearchParams(window.location.search).get('q');
+let shortcutActive=false,restrictedMode=false;
 
 // The bun, sausage, and mustard follow the SAME deforming centerline so the
 // wiener actually bends instead of looking like two separate hot dogs.
@@ -194,7 +203,9 @@ function render(){
   $('length').textContent=floppy?'Floppy':(1.5+progress*.105).toFixed(1)+'″';
   $('progress').setAttribute('aria-valuenow',String(Math.round(progress)));
   $('progress').setAttribute('aria-valuetext',floppy?'Hot dog malfunction':Math.round(progress)+' percent');
-  $('eta').textContent=floppy?'Calculating structural integrity…':etaFor(progress);
+  $('queue').classList.toggle('shortcut-active',shortcutActive);
+  $('queue').classList.toggle('restricted-mode',restrictedMode);
+  $('eta').textContent=restrictedMode?'RESTRICTED MODE':shortcutActive?'Secret shortcut in progress…':floppy?'Calculating structural integrity…':etaFor(progress);
   $('updated').textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'});
   requestArt();
 }
@@ -203,22 +214,26 @@ function queueId(){return 'CN-WEINER-'+Math.random().toString(36).slice(2,10).to
 function restart(){
   if(result.open)result.close();
   progress=8;shownProgress=8;elapsed=0;nextIncident=Math.floor(rand(7,13));finishAt=null;paused=false;floppy=false;flopStarted=0;
-  flopAt=Math.random()<.4?Math.floor(rand(18,38)):null;
-  result.classList.remove('flop-result');$('flopArt').hidden=true;
-  $('pause').textContent='Pause';$('pause').setAttribute('aria-pressed','false');$('pause').disabled=false;$('poke').disabled=false;
-  $('queueId').textContent=queueId();
-  status("Your wiener is now growing. Please try not to get too excited.");render();
+  shortcutActive=suppliedQueueId!==null;restrictedMode=false;
+  flopAt=!shortcutActive&&Math.random()<.4?Math.floor(rand(18,38)):null;
+  result.classList.remove('flop-result');$('flopArt').hidden=true;$('regularQueueLink').hidden=true;
+  $('pause').textContent='Pause';$('pause').setAttribute('aria-pressed','false');$('pause').disabled=shortcutActive;$('poke').disabled=shortcutActive;
+  // Use textContent so a supplied ID is never interpreted as markup or script.
+  $('queueId').textContent=shortcutActive?(suppliedQueueId||'(empty secret ID)'):queueId();
+  status(shortcutActive?"SECRET QUEUE ID DETECTED! Activating exclusive shortcut…":"Your wiener is now growing. Please try not to get too excited.");render();
 }
 function chooseOutcome(roll){return roll<.7?'soft':roll<.9?'membership':'soldout'}
 const outcomes={
   soft:{title:'Premature cancellation.',message:"Your wiener was so excited about getting in that it lost all of its progress. It is now back to its original size. It's okay. These things happen.",button:'TRY AGAIN, BIG GUY'},
   membership:{title:'Sorry, your membership sucks.',message:"Our system found a problem with your membership: you're actually trying to buy something. An Executive member just took your spot. Please start over.",button:'BACK TO THE MEAT GRINDER'},
   soldout:{title:'You made it! Everything is gone.',message:"The items you wanted sold out six seconds after launch. But we do have a 48-pack of mustard and a $1.50 hot dog that still needs your full attention.",button:'ONE MORE WIENER'},
-  flop:{title:'Error 69 — Wiener down.',message:"Your wiener was doing so well, and then it just went soft. Our food court technician assures us that it happens to the best of us. Unfortunately, you've lost your place in line.",button:'TRY TO GET IT UP AGAIN'}
+  flop:{title:'Error 69 — Wiener down.',message:"Your wiener was doing so well, and then it just went soft. Our food court technician assures us that it happens to the best of us. Unfortunately, you've lost your place in line.",button:'TRY TO GET IT UP AGAIN'},
+  restricted:{title:'Error 69 — Restricted Mode',message:"Secret queue shortcut detected. Our system briefly thought you'd found a way around the line. Nice try, big guy. Your bypass has been revoked, your wiener has gone soft, and your queue ID is now restricted. Back of the line, cheater.",button:'TRY THE SECRET SHORTCUT AGAIN'}
 };
 function finish(roll=Math.random()){
-  const outcome=floppy?'flop':chooseOutcome(roll),data=outcomes[outcome];
-  result.classList.toggle('flop-result',outcome==='flop');$('flopArt').hidden=outcome!=='flop';
+  const outcome=restrictedMode?'restricted':floppy?'flop':chooseOutcome(roll),data=outcomes[outcome];
+  const showFlop=outcome==='flop'||outcome==='restricted';
+  result.classList.toggle('flop-result',showFlop);$('flopArt').hidden=!showFlop;$('regularQueueLink').hidden=outcome!=='restricted';
   $('resultTitle').textContent=data.title;$('resultCopy').textContent=data.message;$('retry').textContent=data.button;
   if(!result.open)result.showModal();
   modalStarted=typeof performance!=='undefined'?performance.now():0;requestArt();
@@ -227,13 +242,21 @@ function flop(){
   if(floppy||finishAt!==null||paused||result.open)return;
   floppy=true;finishAt=elapsed+3;flopAt=null;flopStarted=typeof performance!=='undefined'?performance.now():0;
   $('poke').disabled=true;$('pause').disabled=true;
-  status("Well, shit. Your wiener went soft.");render();
+  status(restrictedMode?"SHORTCUT REVOKED. Restricted Mode activated. Your wiener went soft.":"Well, shit. Your wiener went soft.");render();
 }
 function tick(){
   if(paused||result.open)return;
   elapsed++;
   if(finishAt!==null){
     if(elapsed>=finishAt)finish();else render();return
+  }
+  if(shortcutActive){
+    // Build false hope in three steps, then take it all away.
+    if(elapsed===1){progress=35;status("Secret ID accepted. Skipping all the idiots in line…")}
+    else if(elapsed===2){progress=70;status("Priority access granted. Look at that wiener grow!")}
+    else if(elapsed===3){progress=96;status("BYPASS SUCCESSFUL! You found the secret shortcut. You're practically in!")}
+    else {shortcutActive=false;restrictedMode=true;flop();return}
+    render();return;
   }
   progress=clamp(progress+rand(1.0,2.6),5,100);
   if(flopAt!==null&&elapsed>=flopAt&&progress>=34){flop();return}
