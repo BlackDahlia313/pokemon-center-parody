@@ -46,6 +46,14 @@ dialog{border:0;border-radius:12px;padding:0;background:var(--white);color:var(-
 @media(max-width:640px){.header{padding:11px 16px 10px;min-height:72px}.brand{font-size:37px}.brand small{font-size:8px}.back{display:none}.main{padding:22px 12px}.queue{padding:22px 19px}.intro{font-size:15px;margin-bottom:20px}.wiener-card{padding:15px}.metrics{gap:12px}.metrics dd{font-size:14px}.warehouse img{object-position:50% 65%}.track.floppy{height:112px}.flop-art .dog{width:65%}}
 @media(max-width:360px){.queue{padding:20px 15px}.wiener-card{padding:12px}.measure b{font-size:11px}.controls{gap:6px}.metrics{gap:10px}}
 @media(prefers-reduced-motion:reduce){.dog,.dog-front,.dog-tail,.track{transition:none}dialog::backdrop{backdrop-filter:none}}
+
+/* A continuous, cartoonishly flexible hot dog; CSS food shapes remain as a fallback. */
+.wiener-canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.track.has-canvas .dog,.flop-art.has-canvas .dog{visibility:hidden}
+.track.floppy{height:158px}
+.flop-art.has-canvas{height:148px}
+@media(max-width:640px){.track.floppy{height:135px}.flop-art.has-canvas{height:132px}}
+@media(prefers-reduced-motion:reduce){.track{transition:none}}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -64,7 +72,7 @@ dialog{border:0;border-radius:12px;padding:0;background:var(--white);color:var(-
         <p class="intro">Congratulations! You've earned the privilege of waiting in bulk. When it's finally your turn, you'll have <strong>10 minutes to buy something that sold out an hour ago.</strong></p>
         <section class="wiener-card" aria-label="Your queue progress">
           <div class="measure"><b>Current wiener length</b><span class="length" id="length">2.3″</span></div>
-          <div class="track" id="progress" role="progressbar" aria-label="Queue progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8"><div class="ticks" aria-hidden="true"></div><div class="dog" id="dog" aria-hidden="true"><div class="dog-front"><span class="bun"></span><span class="sausage"></span><span class="mustard"></span></div><div class="dog-tail"><span class="bun"></span><span class="sausage"></span><span class="mustard"></span></div></div></div>
+          <div class="track" id="progress" role="progressbar" aria-label="Queue progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8"><div class="ticks" aria-hidden="true"></div><div class="dog" id="dog" aria-hidden="true"><div class="dog-front"><span class="bun"></span><span class="sausage"></span><span class="mustard"></span></div><div class="dog-tail"><span class="bun"></span><span class="sausage"></span><span class="mustard"></span></div></div><canvas id="wienerCanvas" class="wiener-canvas" aria-hidden="true"></canvas></div>
           <div class="scale" aria-hidden="true"><span>Cold</span><span>Fully loaded</span></div>
           <p class="status" id="status" role="status">Your wiener is now growing. Please try not to get too excited.</p>
           <div class="controls"><button class="poke" id="poke" type="button">Poke the wiener</button><button class="secondary" id="pause" aria-pressed="false" type="button">Pause</button><button class="secondary" id="reset" type="button">Start over</button></div>
@@ -83,12 +91,101 @@ dialog{border:0;border-radius:12px;padding:0;background:var(--white);color:var(-
     <img src="/assets/costno/warehouse.png" alt="Rows of shopping carts in an unbranded warehouse food court" decoding="async">
   </aside>
 </div>
-<dialog id="result" aria-labelledby="resultTitle"><div class="result-head"><p class="label">Queue result</p><h2 id="resultTitle"></h2></div><div class="result-body"><div class="flop-art" id="flopArt" hidden aria-hidden="true"><div class="dog floppy"><div class="dog-front"><span class="bun"></span><span class="sausage"></span><span class="mustard"></span></div><div class="dog-tail"><span class="bun"></span><span class="sausage"></span><span class="mustard"></span></div></div></div><p id="resultCopy"></p><button class="primary" id="retry" type="button">GET BACK IN LINE</button></div></dialog>
+<dialog id="result" aria-labelledby="resultTitle"><div class="result-head"><p class="label">Queue result</p><h2 id="resultTitle"></h2></div><div class="result-body"><div class="flop-art" id="flopArt" hidden aria-hidden="true"><div class="dog floppy"><div class="dog-front"><span class="bun"></span><span class="sausage"></span><span class="mustard"></span></div><div class="dog-tail"><span class="bun"></span><span class="sausage"></span><span class="mustard"></span></div></div><canvas id="flopCanvas" class="wiener-canvas" aria-hidden="true"></canvas></div><p id="resultCopy"></p><button class="primary" id="retry" type="button">GET BACK IN LINE</button></div></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),rand=(min,max)=>min+Math.random()*(max-min),pick=list=>list[Math.floor(Math.random()*list.length)],clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 const result=$('result');
 let progress=8,elapsed=0,nextIncident=8,finishAt=null,paused=false,floppy=false,flopAt=null;
+
+// The bun, sausage, and mustard follow the SAME deforming centerline so the
+// wiener actually bends instead of looking like two separate hot dogs.
+let artFrame=0,shownProgress=8,flopStarted=0,modalStarted=0;
+const reducedMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas=$('wienerCanvas'),miniCanvas=$('flopCanvas');
+function initCanvas(node,container){
+  try{const ctx=node.getContext('2d');if(ctx){container.classList.add('has-canvas');return ctx}}catch{}
+  node.hidden=true;return null;
+}
+const mainCtx=initCanvas(canvas,$('progress')),miniCtx=initCanvas(miniCanvas,$('flopArt'));
+const keyframes=[[0,0],[.18,-.12],[.4,.17],[.72,.92],[1.03,1],[1.28,.73],[1.6,.91],[2.00,.38],[2.28,.02],[2.5,-.1],[2.74,.05],[3.02,.25],[3.32,1.1],[3.60,.80],[3.88,1.04],[4.18,.94],[4.55,1],[5.05,.96],[5.5,1]];
+function flopProfile(seconds){
+  if(reducedMotion)return 1;
+  if(seconds<=0)return 0;
+  for(let i=1;i<keyframes.length;i++){
+    if(seconds<=keyframes[i][0]){
+      const [a,v]=keyframes[i-1],[b,w]=keyframes[i],t=clamp((seconds-a)/(b-a),0,1);
+      const eased=t*t*(3-2*t);return v+(w-v)*eased;
+    }
+  }
+  return 1;
+}
+function buildCenterline(w,h,p,limp,seconds,preview=false){
+  const pad=25,baseline=29;
+  const length=clamp((w-8)*(p/100),50,Math.max(50,w-6)),span=Math.max(4,length-2*pad);
+  const bend=limp?(preview?1:flopProfile(seconds)):0;
+  const drop=Math.max(0,Math.min(h-60,span*.83+12,110));
+  const wiggle=limp&&!reducedMotion&&!preview&&seconds<5.5?Math.sin(seconds*15)*Math.max(0,1-seconds/6)*3.4:0;
+  const points=Array.from({length:65},(_,i)=>{
+    const t=i/64;
+    return {x:pad+span*(t-.36*Math.max(0,bend)*t*t*t),y:clamp(baseline+drop*bend*Math.pow(t,2.5)+wiggle*Math.pow(t,1.4)*Math.sin(t*8),22,h-30)};
+  });
+  return {points,bend};
+}
+function strokePath(ctx,points,dy,color,width){
+  ctx.beginPath();ctx.moveTo(points[0].x,points[0].y+dy);
+  for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y+dy);
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+}
+function paintDog(node,ctx,p,limp,seconds,preview=false){
+  if(!ctx)return;
+  const box=node.getBoundingClientRect(),w=box.width,h=box.height;
+  if(w<55||h<54)return;
+  const dpr=Math.min(typeof devicePixelRatio==='number'?devicePixelRatio:1,2);
+  const px=Math.round(w*dpr),py=Math.round(h*dpr);
+  if(node.width!==px||node.height!==py){node.width=px;node.height=py}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const {points,bend}=buildCenterline(w,h,p,limp,seconds,preview);
+  const bun=ctx.createLinearGradient(0,5,0,h);bun.addColorStop(0,'#ffd388');bun.addColorStop(.55,'#e5a44e');bun.addColorStop(1,'#b97731');
+  const sausage=ctx.createLinearGradient(0,8,0,h);sausage.addColorStop(0,'#ee9769');sausage.addColorStop(.5,'#c65d32');sausage.addColorStop(1,'#9a3923');
+  ctx.save();ctx.shadowColor='#3a20193b';ctx.shadowBlur=4;ctx.shadowOffsetY=3;strokePath(ctx,points,5,'#a5682a',43);ctx.restore();
+  strokePath(ctx,points,5,bun,39);
+  strokePath(ctx,points,10,'#ecb768',27);
+  strokePath(ctx,points,-3,'#84391e',31);
+  strokePath(ctx,points,-3,sausage,27);
+  strokePath(ctx,points,-9,'#fcb58a70',4);
+  const mustard=[];
+  for(let i=3;i<points.length-3;i++){
+    const p=points[i],prev=points[i-1],next=points[i+1],dx=next.x-prev.x,dy=next.y-prev.y,b=Math.hypot(dx,dy)||1;
+    const wave=Math.sin(i*.92+Math.sin(i*.19))*(i<6||i>58?2.1:4.5);
+    mustard.push({x:p.x-dy/b*wave,y:p.y-4+dx/b*wave});
+  }
+  strokePath(ctx,mustard,0,'#9b6d1c72',6);strokePath(ctx,mustard,-1,'#ffdd38',4);
+  if(limp&&bend>.78){
+    const tip=points.at(-1);const label=preview?'WOMP.':seconds<2?'PLOP!':seconds<4.6?'PFFFFT!':'RIP WIENER';
+    const x=clamp(tip.x+24,w*.47,w-98),y=clamp(tip.y+2,50,h-12);
+    ctx.save();ctx.translate(x,y);ctx.rotate(-.14);ctx.fillStyle='#a92e28';ctx.font='900 13px system-ui, sans-serif';ctx.textAlign='left';ctx.fillText(label,0,0);ctx.restore();
+    if(!preview&&seconds>3.1&&seconds<5.1){
+      const drip=clamp((seconds-3.1)/1.4,0,1),dropY=clamp(tip.y+10+drip*14,0,h-7);
+      ctx.fillStyle='#f6c82f';ctx.beginPath();ctx.ellipse(tip.x+3,dropY,3,5,0,0,Math.PI*2);ctx.fill();
+    }
+  }
+}
+function requestArt(){
+  if(artFrame||typeof requestAnimationFrame!=='function')return;
+  artFrame=requestAnimationFrame(animateArt);
+}
+function animateArt(now){
+  artFrame=0;
+  shownProgress=reducedMotion?progress:shownProgress+(progress-shownProgress)*.17;
+  if(Math.abs(shownProgress-progress)<.08)shownProgress=progress;
+  const seconds=floppy?Math.max(0,(now-flopStarted)/1000):0;
+  paintDog(canvas,mainCtx,shownProgress,floppy,seconds);
+  if(result.open&&floppy)paintDog(miniCanvas,miniCtx,88,true,Math.max(0,(now-modalStarted)/1000),true);
+  if(!reducedMotion&&(shownProgress!==progress||(floppy&&!result.open&&seconds<6.2)))requestArt();
+}
+if(typeof window!=='undefined')window.addEventListener('resize',requestArt,{passive:true});
+
 const incidents=[
   {delta:()=>-rand(8,21),message:"It got cold in the warehouse. Shrinkage happens to everyone."},
   {delta:()=>rand(6,12),message:"Your wiener has had a sudden growth spurt. Try to contain yourself."},
@@ -109,12 +206,13 @@ function render(){
   $('progress').setAttribute('aria-valuetext',floppy?'Hot dog malfunction':Math.round(progress)+' percent');
   $('eta').textContent=floppy?'Calculating structural integrity…':etaFor(progress);
   $('updated').textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'});
+  requestArt();
 }
 function status(message){$('status').textContent=message}
 function queueId(){return 'CN-WEINER-'+Math.random().toString(36).slice(2,10).toUpperCase()}
 function restart(){
   if(result.open)result.close();
-  progress=8;elapsed=0;nextIncident=Math.floor(rand(7,13));finishAt=null;paused=false;floppy=false;
+  progress=8;shownProgress=8;elapsed=0;nextIncident=Math.floor(rand(7,13));finishAt=null;paused=false;floppy=false;flopStarted=0;
   flopAt=Math.random()<.4?Math.floor(rand(18,38)):null;
   result.classList.remove('flop-result');$('flopArt').hidden=true;
   $('pause').textContent='Pause';$('pause').setAttribute('aria-pressed','false');$('pause').disabled=false;$('poke').disabled=false;
@@ -126,24 +224,29 @@ const outcomes={
   soft:{title:'Premature cancellation.',message:"Your wiener was so excited about getting in that it lost all of its progress. It is now back to its original size. It's okay. These things happen.",button:'TRY AGAIN, BIG GUY'},
   membership:{title:'Sorry, your membership sucks.',message:"Our system found a problem with your membership: you're actually trying to buy something. An Executive member just took your spot. Please start over.",button:'BACK TO THE MEAT GRINDER'},
   soldout:{title:'You made it! Everything is gone.',message:"The items you wanted sold out six seconds after launch. But we do have a 48-pack of mustard and a $1.50 hot dog that still needs your full attention.",button:'ONE MORE WIENER'},
-  flop:{title:'Error 69 — Wiener down.',message:"Your hot dog has suffered an unexpected loss of structural integrity. We tried turning it off and back on again. It happens to the best of us. Please try again when you're ready.",button:'TRY TO GET IT UP AGAIN'}
+  flop:{title:'Error 69 — Wiener down.',message:"After two emergency reboot attempts, your wiener has officially folded under pressure. We even called the guy at the roller grill. Nobody could get it up and running. Get back in line and try again, big guy.",button:'TRY TO GET IT UP AGAIN'}
 };
 function finish(roll=Math.random()){
   const outcome=floppy?'flop':chooseOutcome(roll),data=outcomes[outcome];
   result.classList.toggle('flop-result',outcome==='flop');$('flopArt').hidden=outcome!=='flop';
   $('resultTitle').textContent=data.title;$('resultCopy').textContent=data.message;$('retry').textContent=data.button;
   if(!result.open)result.showModal();
+  modalStarted=typeof performance!=='undefined'?performance.now():0;requestArt();
 }
 function flop(){
   if(floppy||finishAt!==null||paused||result.open)return;
-  progress=clamp(progress,34,72);floppy=true;finishAt=elapsed+3;flopAt=null;
+  progress=clamp(progress,40,82);floppy=true;finishAt=elapsed+6;flopAt=null;flopStarted=typeof performance!=='undefined'?performance.now():0;
   $('poke').disabled=true;$('pause').disabled=true;
-  status("Oh no. Your wiener has gone completely floppy. Attempting to restore stiffness…");render();
+  status("Oh shit. It's starting to flop... Please remain uncomfortably calm.");render();
 }
 function tick(){
   if(paused||result.open)return;
   elapsed++;
-  if(finishAt!==null){if(elapsed>=finishAt)finish();else render();return}
+  if(finishAt!==null){
+    if(floppy&&elapsed===finishAt-4)status("Emergency reboot in progress. We're trying to get it up and running.");
+    if(floppy&&elapsed===finishAt-2)status("PFFFFT! Nope. Your wiener has folded under pressure.");
+    if(elapsed>=finishAt)finish();else render();return
+  }
   progress=clamp(progress+rand(1.0,2.6),5,100);
   if(flopAt!==null&&elapsed>=flopAt&&progress>=34){flop();return}
   if(elapsed>=nextIncident&&progress<95){const incident=pick(incidents);progress=clamp(progress+incident.delta(),5,100);status(incident.message);nextIncident=elapsed+Math.floor(rand(7,14))}
